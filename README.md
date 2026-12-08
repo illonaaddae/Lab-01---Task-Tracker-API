@@ -36,6 +36,16 @@ A small REST API built with Node.js and Express.js for **BEM30 Lab 01 — RESTfu
 
 The server listens on the port defined in `.env` (default `3000`).
 
+### Configuration
+
+| Variable  | Default     | Purpose                                                                                     |
+| --------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `PORT`    | `3000`      | Port to listen on                                                                           |
+| `HOST`    | `127.0.0.1` | Interface to bind. The default only accepts local connections                               |
+| `API_KEY` | *(unset)*   | When set, every `/api/tasks` request must send `x-api-key: <API_KEY>` or it gets `401`      |
+
+The server refuses to start on a non-loopback `HOST` (e.g. `0.0.0.0`) unless `API_KEY` is set, so the task routes are never exposed to the network without authentication.
+
 ## Project Structure
 
 ```
@@ -54,6 +64,7 @@ lab-01-task-tracker-api/
 │   └── taskModel.js       # in-memory tasks array + data-access helpers
 ├── middleware/
 │   ├── logger.js          # custom request logger
+│   ├── apiKey.js          # x-api-key check when API_KEY is set
 │   ├── notFound.js        # 404 catch-all
 │   └── errorHandler.js    # global error handler (4-arg)
 └── utils/
@@ -116,6 +127,8 @@ Every error response uses a single JSON envelope:
   }
 }
 ```
+
+With `API_KEY` set, add `-H "x-api-key: $API_KEY"` to the `/api/tasks` requests above.
 
 `DELETE` success responses return `204 No Content` with no body — this is the REST convention for successful deletes.
 
