@@ -39,8 +39,18 @@ run "3d. POST /api/tasks — empty title → 400" \
 run "3e. POST /api/tasks — non-boolean completed → 400" \
   -X POST "$BASE/api/tasks" -H "$H_JSON" -d '{"title":"x","completed":"yes"}'
 
+LONG_TITLE=$(printf 'a%.0s' {1..201})
+run "3f. POST /api/tasks — title over 200 chars → 400" \
+  -X POST "$BASE/api/tasks" -H "$H_JSON" -d "{\"title\":\"$LONG_TITLE\"}"
+
 run "1b. GET /api/tasks (two items)" \
   "$BASE/api/tasks"
+
+run "1c. GET /api/tasks?limit=1&offset=1 (second item only)" \
+  "$BASE/api/tasks?limit=1&offset=1"
+
+run "1d. GET /api/tasks?limit=-1 — invalid limit → 400" \
+  "$BASE/api/tasks?limit=-1"
 
 run "2a. GET /api/tasks/1 (exists)" \
   "$BASE/api/tasks/1"

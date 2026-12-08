@@ -1,12 +1,16 @@
+const MAX_TASKS = 1000;
+
 const tasks = [];
 let nextId = 1;
 
 /**
- * Returns a shallow copy of all tasks.
+ * Returns a shallow copy of the tasks, optionally paginated.
+ * @param {{limit?: number, offset?: number}} [options]
  * @returns {Array<{id: number, title: string, completed: boolean}>}
  */
-function findAll() {
-  return [...tasks];
+function findAll({ limit, offset = 0 } = {}) {
+  const end = limit === undefined ? undefined : offset + limit;
+  return tasks.slice(offset, end);
 }
 
 /**
@@ -19,11 +23,12 @@ function findById(id) {
 }
 
 /**
- * Creates a new task and returns it.
+ * Creates a new task and returns it, or null if the store already holds MAX_TASKS tasks.
  * @param {{title: string, completed?: boolean}} param0
- * @returns {{id: number, title: string, completed: boolean}}
+ * @returns {{id: number, title: string, completed: boolean} | null}
  */
 function insert({ title, completed }) {
+  if (tasks.length >= MAX_TASKS) return null;
   const task = { id: nextId++, title, completed: !!completed };
   tasks.push(task);
   return task;
@@ -55,4 +60,4 @@ function remove(id) {
   return true;
 }
 
-module.exports = { findAll, findById, insert, update, remove };
+module.exports = { MAX_TASKS, findAll, findById, insert, update, remove };

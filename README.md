@@ -77,11 +77,13 @@ Base path: `/api/tasks`
 
 | Method | Path             | Body                            | Success         | Errors                                   |
 | ------ | ---------------- | ------------------------------- | --------------- | ---------------------------------------- |
-| GET    | `/api/tasks`     | —                               | `200` array     | —                                        |
+| GET    | `/api/tasks`     | — (query: `limit?`, `offset?`)  | `200` array     | `400` invalid limit/offset               |
 | GET    | `/api/tasks/:id` | —                               | `200` task      | `400` invalid id · `404` not found       |
-| POST   | `/api/tasks`     | `{ title, completed? }`         | `201` task      | `400` invalid body                       |
+| POST   | `/api/tasks`     | `{ title, completed? }`         | `201` task      | `400` invalid body · `507` task limit reached |
 | PUT    | `/api/tasks/:id` | `{ title?, completed? }`        | `200` task      | `400` invalid id/body · `404` not found  |
 | DELETE | `/api/tasks/:id` | —                               | `204` no body   | `400` invalid id · `404` not found       |
+
+Limits: `title` is at most 200 characters, and the in-memory store holds at most 1000 tasks.
 
 Plus a healthcheck:
 
