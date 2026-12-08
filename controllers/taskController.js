@@ -32,11 +32,11 @@ function parseNonNegativeInt(raw, name) {
 }
 
 /**
- * Throws 400 if the trimmed title exceeds MAX_TITLE_LENGTH.
+ * Throws 400 if the trimmed title exceeds MAX_TITLE_LENGTH characters (Unicode code points).
  * @param {string} title
  */
 function assertTitleLength(title) {
-  if (title.length > MAX_TITLE_LENGTH) {
+  if ([...title].length > MAX_TITLE_LENGTH) {
     throw new ApiError(400, `title must be at most ${MAX_TITLE_LENGTH} characters`);
   }
 }
