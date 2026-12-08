@@ -1,6 +1,8 @@
 const taskModel = require('../models/taskModel');
 const ApiError = require('../utils/ApiError');
 
+const MAX_TITLE_LENGTH = 200;
+
 /**
  * Parses a raw :id param to a number, throws 400 if not numeric.
  * @param {string} raw
@@ -15,12 +17,39 @@ function parseId(raw) {
 }
 
 /**
- * GET /api/tasks — returns the full list of tasks.
+ * Parses an optional non-negative integer query param, throws 400 if invalid.
+ * @param {string | undefined} raw
+ * @param {string} name
+ * @returns {number | undefined}
+ */
+function parseNonNegativeInt(raw, name) {
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  if (typeof raw !== 'string' || raw.trim() === '' || !Number.isInteger(value) || value < 0) {
+    throw new ApiError(400, `${name} must be a non-negative integer`);
+  }
+  return value;
+}
+
+/**
+ * Throws 400 if the trimmed title exceeds MAX_TITLE_LENGTH.
+ * @param {string} title
+ */
+function assertTitleLength(title) {
+  if (title.length > MAX_TITLE_LENGTH) {
+    throw new ApiError(400, `title must be at most ${MAX_TITLE_LENGTH} characters`);
+  }
+}
+
+/**
+ * GET /api/tasks — returns the list of tasks, optionally paginated with ?limit=&offset=.
  * @param {import('express').Request} req
  * @param {import('express').Response} res
  */
 function getAllTasks(req, res) {
-  res.status(200).json(taskModel.findAll());
+  const limit = parseNonNegativeInt(req.query.limit, 'limit');
+  const offset = parseNonNegativeInt(req.query.offset, 'offset');
+  res.status(200).json(taskModel.findAll({ limit, offset }));
 }
 
 /**
@@ -48,7 +77,11 @@ function createTask(req, res) {
   if (completed !== undefined && typeof completed !== 'boolean') {
     throw new ApiError(400, 'completed must be a boolean');
   }
+  assertTitleLength(title.trim());
   const created = taskModel.insert({ title: title.trim(), completed: completed ?? false });
+  if (!created) {
+    throw new ApiError(507, `Task limit of ${taskModel.MAX_TASKS} reached`);
+  }
   res.status(201).json(created);
 }
 
@@ -65,6 +98,7 @@ function updateTask(req, res) {
     if (typeof title !== 'string' || title.trim() === '') {
       throw new ApiError(400, 'title must be a non-empty string');
     }
+    assertTitleLength(title.trim());
     partial.title = title.trim();
   }
   if (completed !== undefined) {
